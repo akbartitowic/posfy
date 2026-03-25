@@ -89,7 +89,7 @@ class TenantPanelProvider extends PanelProvider
         $panel = $this->configurePanel($panel);
 
         $url = request()->getHost();
-        if ($this->isCentralDomainConfigured()) {
+        if ($this->shouldInitializeTenant($url)) {
             $this->initializeTenantPanel($panel, $url);
         } else {
             $this->initializeDefaultPanel($panel);
@@ -131,7 +131,12 @@ class TenantPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->id('tenant')
             ->viteTheme('resources/css/filament/tenant/theme.css')
-            ->colors(['primary' => Color::hex('#FF6600')])
+            ->colors([
+                'primary' => Color::Orange,
+                'gray' => Color::Slate,
+                'secondary' => Color::Zinc,
+            ])
+            ->font('Inter')
             ->assets([
                 Js::make('custom-javascript', resource_path('js/app.js')),
                 Js::make('printer', resource_path('js/printer.js')),
@@ -141,7 +146,7 @@ class TenantPanelProvider extends PanelProvider
             ->favicon(url('favicon.ico'))
             ->spa(config('app.spa_mode'))
             ->authGuard('web')
-            ->path('/member')
+            ->path('member')
             ->login(TenantLogin::class)
             ->navigation(fn (NavigationBuilder $navigationBuilder) => $this->buildNavigation($navigationBuilder))
             ->discoverResources(in: app_path('Filament/Tenant/Resources'), for: 'App\\Filament\\Tenant\\Resources')
@@ -231,7 +236,15 @@ class TenantPanelProvider extends PanelProvider
 
     private function isCentralDomainConfigured(): bool
     {
-        return config('tenancy.central_domains')[0] !== null;
+        $domains = array_filter(config('tenancy.central_domains', []) ?? []);
+        return count($domains) > 0;
+    }
+
+    // Always attempt tenant initialization if not on central domain
+    private function shouldInitializeTenant(string $url): bool
+    {
+        $centralDomains = array_filter(config('tenancy.central_domains', []) ?? []);
+        return empty($centralDomains) || !in_array($url, $centralDomains);
     }
 
     private function initializeTenantPanel(Panel $panel, string $url): void

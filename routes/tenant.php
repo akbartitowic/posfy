@@ -54,6 +54,35 @@ Route::middleware([
         Route::get('/reset-password/{token}', ResetPassword::class)
             ->middleware('guest')
             ->name('reset-password.index');
+
+        Route::post('/member/login', function (\Illuminate\Http\Request $request) {
+            $email = $request->input('data.email', $request->input('email'));
+            $password = $request->input('data.password', $request->input('password'));
+
+            $user = \App\Models\Tenants\User::where('email', $email)->first();
+
+            if ($user && \Illuminate\Support\Facades\Hash::check($password, $user->password)) {
+                \Illuminate\Support\Facades\Auth::login($user, $request->boolean('remember'));
+                $request->session()->regenerate();
+                return redirect()->intended('/member');
+            }
+
+            return back()->withInput()->withErrors(['email' => 'The provided credentials do not match our records.']);
+        })->name('filament.tenant.auth.login.fallback');
+
+        // One-click auto-login for development only
+        if (app()->isLocal()) {
+            Route::get('/member/auto-login', function (\Illuminate\Http\Request $request) {
+                $user = \App\Models\Tenants\User::where('email', 'admin@admin.com')->first();
+                if ($user) {
+                    \Illuminate\Support\Facades\Auth::login($user, true);
+                    $request->session()->regenerate();
+                    return redirect('/member');
+                }
+                return redirect('/member/login')->withErrors(['email' => 'Auto-login user not found in database.']);
+            })->name('filament.tenant.auth.autologin');
+        }
+
     });
 
 Route::middleware([
@@ -71,7 +100,7 @@ Route::middleware([
         });
         Route::group(['prefix' => 'auth'], function () {
             Route::post('/login', [AuthenticatedSessionController::class, 'store'])
-                ->name('login');
+                ->name('api.login');
 
             Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
                 ->middleware('guest')

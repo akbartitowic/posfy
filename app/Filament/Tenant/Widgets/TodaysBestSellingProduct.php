@@ -17,7 +17,7 @@ class TodaysBestSellingProduct extends BaseWidget
 
         $bestSellingProduct = SellingDetail::query()
             ->select(
-                '*',
+                'product_id',
                 DB::raw('SUM(qty) as total_qty')
             )
             ->whereHas('selling', function ($query) use ($startDate, $endDate) {

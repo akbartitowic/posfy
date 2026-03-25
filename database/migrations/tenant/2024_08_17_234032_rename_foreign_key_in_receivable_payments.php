@@ -12,34 +12,30 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $driver = DB::getDriverName();
-        
-        Schema::table('receivable_payments', function (Blueprint $table) use ($driver) {
-            if ($driver === 'mysql') {
-                // For MySQL, use original constraint names (which remain after table/column rename)
+        Schema::table('receivable_payments', function (Blueprint $table) {
+            // Try to drop old foreign keys with try-catch for robustness across drivers
+            try {
+                $table->dropForeign('debt_payments_debt_id_foreign');
+            } catch (\Exception $e) {
                 try {
-                    $table->dropForeign('debt_payments_debt_id_foreign');
-                } catch (Exception $e) {
-                    // Fallback to column-based
                     $table->dropForeign(['receivable_id']);
-                }
-                
+                } catch (\Exception $e) {}
+            }
+            
+            try {
+                $table->dropForeign('debt_payments_payment_method_id_foreign');
+            } catch (\Exception $e) {
                 try {
-                    $table->dropForeign('debt_payments_payment_method_id_foreign');
-                } catch (Exception $e) {
                     $table->dropForeign(['payment_method_id']);
-                }
-                
+                } catch (\Exception $e) {}
+            }
+            
+            try {
+                $table->dropForeign('debt_payments_user_id_foreign');
+            } catch (\Exception $e) {
                 try {
-                    $table->dropForeign('debt_payments_user_id_foreign');
-                } catch (Exception $e) {
                     $table->dropForeign(['user_id']);
-                }
-            } else {
-                // For SQLite and other databases, use column-based dropping
-                $table->dropForeign(['receivable_id']);
-                $table->dropForeign(['payment_method_id']);
-                $table->dropForeign(['user_id']);
+                } catch (\Exception $e) {}
             }
             
             // Add new foreign keys

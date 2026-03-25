@@ -21,7 +21,8 @@ class StatsProduct extends BaseWidget
     {
         $product = $this->product;
         $selingDetail = SellingDetail::query()
-            ->addSelect(
+            ->select(
+                'product_id',
                 DB::raw('sum(cost) as cost'),
                 DB::raw('sum(qty) as sold'),
                 DB::raw('sum(price - discount_price) as price'),

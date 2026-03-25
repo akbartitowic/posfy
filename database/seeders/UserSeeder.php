@@ -22,13 +22,13 @@ class UserSeeder extends Seeder
         $password = bcrypt('password');
         if (Schema::hasTable('tenant')) {
             $dbName = DB::connection()->getDatabaseName();
-            $tenant = Tenant::find(Str::after($dbName, 'lakasir_')) ?? tenant();
+            $tenant = Tenant::find(Str::after($dbName, 'posfy_')) ?? tenant();
             $email = $tenant->user->email;
             $password = $tenant->user->password;
         }
-        User::create([
-            'email' => $email,
-            'password' => $password,
-        ]);
+        User::firstOrCreate(
+            ['email' => $email],
+            ['password' => $password]
+        );
     }
 }

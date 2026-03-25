@@ -12,7 +12,10 @@ class PaymentMethodSeeder extends Seeder
     public function run(): void
     {
         foreach ($this->data() as $data) {
-            \App\Models\Tenants\PaymentMethod::create($data);
+            \App\Models\Tenants\PaymentMethod::updateOrCreate(
+                ['name' => $data['name']],
+                $data
+            );
         }
     }
 

@@ -12,28 +12,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $driver = DB::getDriverName();
-        
-        Schema::table('receivables', function (Blueprint $table) use ($driver) {
-            if ($driver === 'mysql') {
-                // For MySQL, use constraint names (which remain after table rename)
+        Schema::table('receivables', function (Blueprint $table) {
+            // Try to drop old foreign keys with try-catch for robustness across drivers
+            try {
+                $table->dropForeign('debts_member_id_foreign');
+            } catch (\Exception $e) {
                 try {
-                    $table->dropForeign('debts_member_id_foreign');
-                } catch (Exception $e) {
-                    // Try alternative constraint name or column-based
                     $table->dropForeign(['member_id']);
-                }
-                
+                } catch (\Exception $e) {}
+            }
+            
+            try {
+                $table->dropForeign('debts_selling_id_foreign');
+            } catch (\Exception $e) {
                 try {
-                    $table->dropForeign('debts_selling_id_foreign');
-                } catch (Exception $e) {
-                    // Try alternative constraint name or column-based
                     $table->dropForeign(['selling_id']);
-                }
-            } else {
-                // For SQLite and other databases, use column-based dropping
-                $table->dropForeign(['member_id']);
-                $table->dropForeign(['selling_id']);
+                } catch (\Exception $e) {}
             }
             
             // Add new foreign keys

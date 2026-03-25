@@ -37,10 +37,12 @@ class SellingOverview extends BaseWidget
 
     private function getDiscountToday()
     {
-        $carbon = now(Profile::get()->timezone);
-        $today = $carbon->startOfDay()->format('Y-m-d H:i:s e');
-        $startDate = Carbon::parse($today)->setTimezone('UTC');
-        $endDate = Carbon::parse($today)->setTimezone('UTC')->addDay();
+        $startDateFilter = $this->filters['startDate'] ?? null;
+        $endDateFilter = $this->filters['endDate'] ?? null;
+
+        $startDate = $startDateFilter ? Carbon::parse($startDateFilter, Profile::get()->timezone)->startOfDay()->setTimezone('UTC') : now(Profile::get()->timezone)->startOfDay()->setTimezone('UTC');
+        $endDate = $endDateFilter ? Carbon::parse($endDateFilter, Profile::get()->timezone)->endOfDay()->setTimezone('UTC') : now(Profile::get()->timezone)->endOfDay()->setTimezone('UTC');
+
         $totalDiscountSellings = Selling::whereBetween('date', [$startDate, $endDate])
             ->sum('discount_price');
 
@@ -55,23 +57,31 @@ class SellingOverview extends BaseWidget
 
     private function getSalesToday()
     {
-        $carbon = now(Profile::get()->timezone);
-        $today = $carbon->startOfDay()->format('Y-m-d H:i:s e');
-        $startDate = Carbon::parse($today)->setTimezone(Profile::get()->timezone ?? 'UTC');
+        $startDateFilter = $this->filters['startDate'] ?? null;
+        $endDateFilter = $this->filters['endDate'] ?? null;
 
-        $salesToday = Selling::whereDate('date', $startDate)->count();
+        $startDate = $startDateFilter ? Carbon::parse($startDateFilter, Profile::get()->timezone ?? 'UTC')->startOfDay() : now(Profile::get()->timezone)->startOfDay();
+        $endDate = $endDateFilter ? Carbon::parse($endDateFilter, Profile::get()->timezone ?? 'UTC')->endOfDay() : now(Profile::get()->timezone)->endOfDay();
+
+        $salesToday = Selling::whereBetween('date', [$startDate, $endDate])->count();
 
         return $salesToday;
     }
 
     private function getTotalRevenue()
     {
-        $carbon = now(Profile::get()->timezone);
-        $startOfDay = $carbon->startOfDay();
-        $startOfYesterday = $startOfDay->copy()->subDay();
+        $startDateFilter = $this->filters['startDate'] ?? null;
+        $endDateFilter = $this->filters['endDate'] ?? null;
 
-        $yesterdayRevenue = $this->calculateRevenue($startOfYesterday, $startOfDay);
-        $todayRevenue = $this->calculateRevenue($startOfDay, $startOfDay->copy()->addDay());
+        $startOfDay = $startDateFilter ? Carbon::parse($startDateFilter, Profile::get()->timezone)->startOfDay() : now(Profile::get()->timezone)->startOfDay();
+        $endOfDay = $endDateFilter ? Carbon::parse($endDateFilter, Profile::get()->timezone)->endOfDay() : now(Profile::get()->timezone)->endOfDay();
+
+        $diffInDays = $startOfDay->diffInDays($endOfDay) + 1;
+        $startOfYesterday = $startOfDay->copy()->subDays($diffInDays);
+        $endOfYesterday = $startOfYesterday->copy()->addDays($diffInDays - 1)->endOfDay();
+
+        $yesterdayRevenue = $this->calculateRevenue($startOfYesterday, $endOfYesterday);
+        $todayRevenue = $this->calculateRevenue($startOfDay, $endOfDay);
 
         $totalYesterdayRevenue = $this->calculateTotalRevenue($yesterdayRevenue);
         $totalTodayRevenue = $this->calculateTotalRevenue($todayRevenue);

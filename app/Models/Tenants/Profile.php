@@ -42,6 +42,16 @@ class Profile extends Model
         return Profile::select($key)->whereUserId(auth()->id())->first() ?? new Profile();
     }
 
+    public function getTimezoneAttribute($value)
+    {
+        return $value ?: config('app.timezone', 'UTC');
+    }
+
+    public function getLocaleAttribute($value)
+    {
+        return $value ?: config('app.locale', 'en');
+    }
+
     public static function form(): array
     {
         return [

@@ -11,7 +11,7 @@ class CreateUser extends Command
 {
     protected $signature = 'app:create-user';
 
-    protected $description = 'Create user for standalone posfy';
+    protected $description = 'Create user for standalone lakasir';
 
     public function handle()
     {

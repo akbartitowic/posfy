@@ -20,7 +20,7 @@ class FillIsOwnerToUsers extends Command
      */
     public function handle()
     {
-        $tenantUser = DB::connection('mysql')
+        $tenantUser = DB::connection(config('database.default'))
             ->table('tenant_users')
             ->select('email')
             ->where('tenant_id', tenant()->id)

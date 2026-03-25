@@ -15,7 +15,7 @@ uses(RefreshDatabase::class);
 describe('Register Test', function () {
     beforeEach(function () {
         config(['tenancy.central_domains' => ['localhost.com']]);
-        DB::statement('DROP DATABASE IF EXISTS posfy_tokotestweb');
+        DB::statement('DROP DATABASE IF EXISTS lakasir_tokotestweb');
     });
     it('user can see the register page', function () {
         get('/auth/register')
@@ -59,5 +59,5 @@ describe('Register Test', function () {
     });
 })->skip('not implemented yet');
 afterAll(function () {
-    DB::statement('DROP DATABASE IF EXISTS posfy_tokotestweb');
+    DB::statement('DROP DATABASE IF EXISTS lakasir_tokotestweb');
 });

@@ -33,7 +33,7 @@ export default {
           900: '#0f172a',
           950: '#020617',
         },
-        posfy: {
+        lakasir: {
           primary: "#FF6600",
         }
       },

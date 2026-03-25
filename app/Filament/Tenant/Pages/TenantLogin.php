@@ -89,7 +89,7 @@ class TenantLogin extends Login
 
         if (app()->environment('demo')) {
             $this->form->fill([
-                'email' => 'demo@posfy.com',
+                'email' => 'demo@lakasir.com',
                 'password' => 'passwordsangatrahasia'
             ]);
         }

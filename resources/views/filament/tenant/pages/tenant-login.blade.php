@@ -6,7 +6,7 @@
             <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-900 dark:bg-gray-800 mb-4 shadow-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" class="h-6 w-6 text-orange-500" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
-            <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">POSFY</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Lakasir</h1>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Sign in to your account</p>
         </div>
 

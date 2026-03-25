@@ -279,10 +279,11 @@ class TenantPanelProvider extends PanelProvider
 
     private function configureTenantBrand(Panel $panel): void
     {
-        $about = About::first();
-
-        $panel->brandName($about->shop_name ?? 'Your Brand')
-            ->brandLogo($about->photo ?? null);
+        if (Schema::hasTable('abouts')) {
+            $about = About::first();
+            $panel->brandName($about->shop_name ?? 'Your Brand')
+                ->brandLogo($about->photo ?? null);
+        }
     }
 
     private function generateNavigationItem(string $resource, ?string $feature = null, ?array $activeWhen = []): NavigationItem

@@ -1,10 +1,10 @@
-name: posfy
+name: lakasir
 recipe: laravel
 proxxy:
   web:
-    - posfy.lndo.site
+    - lakasir.lndo.site
   web2:
-    - admin.posfy.lndo.site
+    - admin.lakasir.lndo.site
 services:
   appserver:
     xdebug: false

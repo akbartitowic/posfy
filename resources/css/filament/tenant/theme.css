@@ -1,49 +1,49 @@
 @import '/vendor/filament/filament/resources/css/theme.css';
 @config '../../../../tailwind.config.js';
 
-/* Shadcn-like Sidebar Aesthetic */
+/* Shadcn-like Sidebar Aesthetic (Light Theme) */
 .fi-sidebar-nav {
-  @apply bg-navy-950 border-r border-navy-900/50 shadow-none dark:bg-navy-950;
+  @apply bg-white border-r border-gray-200 shadow-none dark:bg-gray-950 dark:border-gray-800;
 }
 
 .fi-sidebar-header {
-    @apply border-b border-navy-900/50 bg-navy-950;
+    @apply border-b border-gray-200 bg-white dark:bg-gray-950 dark:border-gray-800;
 }
 
 .fi-sidebar-item a {
-  @apply py-2 px-3 mx-2 rounded-md transition-all duration-200 text-navy-400 hover:text-white hover:bg-navy-900;
+  @apply py-2 px-3 mx-2 rounded-md transition-all duration-200 text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-900;
 }
 
 .fi-sidebar-item.fi-sidebar-item-active a {
-  @apply bg-orange-600 text-white shadow-sm ring-1 ring-orange-500/50;
+  @apply bg-orange-50 text-orange-600 shadow-sm ring-1 ring-orange-500/20 dark:bg-orange-500/10 dark:text-orange-500 dark:ring-orange-500/30;
 }
 
 .fi-sidebar-item.fi-sidebar-item-active a:hover {
-  @apply bg-orange-500;
+  @apply bg-orange-100 dark:bg-orange-500/20;
 }
 
 .fi-sidebar-item.fi-sidebar-item-active svg {
-  @apply text-white;
+  @apply text-orange-600 dark:text-orange-500;
 }
 
 .fi-sidebar-item:not(.fi-sidebar-item-active):hover a {
   .fi-sidebar-item-label {
-    @apply text-white;
+    @apply text-gray-900 dark:text-white;
   }
 
   svg {
-    @apply text-white;
+    @apply text-gray-900 dark:text-white;
   }
 
-  @apply bg-navy-900 text-white;
+  @apply bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-white;
 }
 
 .fi-sidebar-item-active .fi-sidebar-item-label {
-  @apply text-white font-semibold;
+  @apply text-orange-600 dark:text-orange-500 font-semibold;
 }
 
 .fi-sidebar-group-label {
-    @apply text-navy-500 uppercase tracking-wider font-bold text-[10px] px-4;
+    @apply text-gray-500 uppercase tracking-wider font-bold text-[10px] px-4 dark:text-gray-400;
 }
 
 /* Global Shadcn-like refinements */

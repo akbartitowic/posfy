@@ -84,11 +84,11 @@ class GeneralSetting extends Page implements HasActions, HasForms
         $this->profile = [
             'name' => $user->name,
             'email' => $user->email,
-            'phone' => $profile->phone,
-            'address' => $profile->address,
-            'locale' => $profile->locale,
-            'timezone' => $profile->timezone,
-            'photo' => $profile->photo ? [$profile->photo] : null,
+            'phone' => $profile?->phone,
+            'address' => $profile?->address,
+            'locale' => $profile?->locale,
+            'timezone' => $profile?->timezone,
+            'photo' => $profile?->photo ? [$profile->photo] : null,
         ];
     }
 
@@ -253,17 +253,22 @@ class GeneralSetting extends Page implements HasActions, HasForms
         }
 
         $user->update($this->profile);
-        $profile->update($this->profile);
+        
+        if ($profile) {
+            $profile->update($this->profile);
+        } else {
+            $profile = $user->profile()->create($this->profile);
+        }
 
         if (feature('edit-profile')) {
             $data = $this->profile;
 
-            if (isset($data['photo_url']) && $data['photo_url'] !== $profile->photo) {
+            if (isset($data['photo_url']) && $data['photo_url'] !== $profile?->photo) {
                 /** @var \App\Models\Tenants\UploadedFile $tmpFile */
                 $tmpFile = UploadedFile::where('url', $data['photo_url'])->first();
                 $url = $data['photo_url'];
                 if ($tmpFile) {
-                    $url = $tmpFile->moveToPuplic('profile', $profile->photo ? Str::of($profile->photo)->after('profile/') : null);
+                    $url = $tmpFile->moveToPuplic('profile', $profile?->photo ? Str::of($profile->photo)->after('profile/') : null);
                 }
                 $profile->update([
                     'photo' => $url,
@@ -272,10 +277,10 @@ class GeneralSetting extends Page implements HasActions, HasForms
 
             if (! isset($data['photo_url'])) {
                 /** @var \App\Models\Tenants\UploadedFile $tmpFile */
-                $tmpFile = UploadedFile::where('url', $profile->photo)->first();
+                $tmpFile = UploadedFile::where('url', $profile?->photo)->first();
                 if ($tmpFile) {
                     $tmpFile->deleteFromPublic('');
-                } else {
+                } elseif ($profile?->photo) {
                     $path = parse_url($profile->photo, PHP_URL_PATH); // Get the path from the URL
                     $path = str(ltrim($path, '/'))->remove('storage');
                     $exists = optional(Storage::disk('public'))->has($path);
